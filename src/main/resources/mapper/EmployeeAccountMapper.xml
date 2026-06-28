@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.EmployeeAccountMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.EmployeeAccount">
+        <id property="recordId" column="record_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="password" column="password"/>
+        <result property="permissionType" column="permission_type"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.EmployeeAccount">
+        INSERT INTO employee_account (record_id, employee_no, password, permission_type)
+        VALUES (#{recordId}, #{employeeNo}, #{password}, #{permissionType})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, password, permission_type
+        FROM employee_account
+        WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectByEmployeeNo" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, password, permission_type
+        FROM employee_account
+        WHERE employee_no = #{employeeNo}
+        LIMIT 1
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, password, permission_type
+        FROM employee_account
+        ORDER BY record_id DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.EmployeeAccount">
+        UPDATE employee_account
+        SET employee_no = #{employeeNo},
+            password = #{password},
+            permission_type = #{permissionType}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM employee_account
+        WHERE record_id = #{recordId}
+    </delete>
+
+</mapper>

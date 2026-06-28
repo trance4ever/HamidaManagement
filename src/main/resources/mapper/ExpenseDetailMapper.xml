@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.ExpenseDetailMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.ExpenseDetail">
+        <id property="recordId" column="record_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="expenseTime" column="expense_time"/>
+        <result property="expenseDesc" column="expense_desc"/>
+        <result property="currencyType" column="currency_type"/>
+        <result property="amount" column="amount"/>
+        <result property="expenseType" column="expense_type"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.ExpenseDetail">
+        INSERT INTO expense_detail (record_id, employee_no, expense_time, expense_desc, currency_type, amount, expense_type)
+        VALUES (#{recordId}, #{employeeNo}, COALESCE(#{expenseTime}, CURRENT_TIMESTAMP), #{expenseDesc}, #{currencyType}, #{amount}, #{expenseType})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, expense_time, expense_desc, currency_type, amount, expense_type
+        FROM expense_detail
+        WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, expense_time, expense_desc, currency_type, amount, expense_type
+        FROM expense_detail
+        ORDER BY record_id DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.ExpenseDetail">
+        UPDATE expense_detail
+        SET employee_no = #{employeeNo},
+            expense_time = #{expenseTime},
+            expense_desc = #{expenseDesc},
+            currency_type = #{currencyType},
+            amount = #{amount},
+            expense_type = #{expenseType}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM expense_detail
+        WHERE record_id = #{recordId}
+    </delete>
+
+</mapper>

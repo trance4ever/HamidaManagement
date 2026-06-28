@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.VehicleStatusRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.VehicleStatusRecord">
+        <id property="recordId" column="record_id"/>
+        <result property="vehicleId" column="vehicle_id"/>
+        <result property="recordTime" column="record_time"/>
+        <result property="statusCode" column="status_code"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.VehicleStatusRecord">
+        INSERT INTO vehicle_status_record (vehicle_id, record_time, status_code, remark)
+        VALUES (#{vehicleId}, COALESCE(#{recordTime}, CURRENT_TIMESTAMP), #{statusCode}, #{remark})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT record_id, vehicle_id, record_time, status_code, remark
+        FROM vehicle_status_record
+        WHERE vehicle_id = #{vehicleId}
+          AND record_time = #{recordTime}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT record_id, vehicle_id, record_time, status_code, remark
+        FROM vehicle_status_record
+        ORDER BY vehicle_id DESC, record_time DESC
+    </select>
+
+    <select id="selectByVehicleId" resultMap="BaseResultMap">
+        SELECT record_id, vehicle_id, record_time, status_code, remark
+        FROM vehicle_status_record
+        WHERE vehicle_id = #{vehicleId}
+        ORDER BY record_time ASC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.VehicleStatusRecord">
+        UPDATE vehicle_status_record
+        SET status_code = #{statusCode},
+            remark = #{remark}
+        WHERE vehicle_id = #{vehicleId}
+          AND record_time = #{recordTime}
+    </update>
+
+    <select id="countByRecordIds" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM vehicle_status_record
+        WHERE record_id IN
+        <foreach collection="recordIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <delete id="deleteByRecordIds">
+        DELETE FROM vehicle_status_record
+        WHERE record_id IN
+        <foreach collection="recordIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByVehicleIds">
+        DELETE FROM vehicle_status_record
+        WHERE vehicle_id IN
+        <foreach collection="vehicleIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteById">
+        DELETE FROM vehicle_status_record
+        WHERE vehicle_id = #{vehicleId}
+          AND record_time = #{recordTime}
+    </delete>
+
+</mapper>

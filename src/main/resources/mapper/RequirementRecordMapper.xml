@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.RequirementRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.RequirementRecord">
+        <id property="recordId" column="record_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="description" column="description"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.RequirementRecord">
+        INSERT INTO requirement_record (record_id, employee_no, description, status)
+        VALUES (#{recordId}, #{employeeNo}, #{description}, #{status})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, description, status
+        FROM requirement_record
+        WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, description, status
+        FROM requirement_record
+        ORDER BY record_id DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.RequirementRecord">
+        UPDATE requirement_record
+        SET employee_no = #{employeeNo},
+            description = #{description},
+            status = #{status}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM requirement_record
+        WHERE record_id = #{recordId}
+    </delete>
+
+</mapper>

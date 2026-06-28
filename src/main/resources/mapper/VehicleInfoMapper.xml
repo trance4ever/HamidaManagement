@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.VehicleInfoMapper">
+
+    <sql id="BaseColumns">
+        vehicle_id, model_code, order_no, project_no, vin, cab_no, engine_no, gearbox_no, front_axle_no, middle_axle_no, rear_axle_no, color, status_code
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="projectNo != null and projectNo != ''">
+                AND project_no = #{projectNo}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                AND order_no = #{orderNo}
+            </if>
+            <if test="modelCode != null">
+                AND model_code = #{modelCode}
+            </if>
+            <if test="statusCode != null">
+                AND status_code = #{statusCode}
+            </if>
+            <if test="color != null and color != ''">
+                AND color = #{color}
+            </if>
+            <if test="vin != null and vin != ''">
+                AND vin = #{vin}
+            </if>
+        </where>
+    </sql>
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.VehicleInfo">
+        <id property="vehicleId" column="vehicle_id"/>
+        <result property="modelCode" column="model_code"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="projectNo" column="project_no"/>
+        <result property="vin" column="vin"/>
+        <result property="cabNo" column="cab_no"/>
+        <result property="engineNo" column="engine_no"/>
+        <result property="gearboxNo" column="gearbox_no"/>
+        <result property="frontAxleNo" column="front_axle_no"/>
+        <result property="middleAxleNo" column="middle_axle_no"/>
+        <result property="rearAxleNo" column="rear_axle_no"/>
+        <result property="color" column="color"/>
+        <result property="statusCode" column="status_code"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.VehicleInfo">
+        INSERT INTO vehicle_info (vehicle_id, model_code, order_no, project_no, vin, cab_no, engine_no, gearbox_no, front_axle_no, middle_axle_no, rear_axle_no, color, status_code)
+        VALUES (#{vehicleId}, #{modelCode}, #{orderNo}, #{projectNo}, #{vin}, #{cabNo}, #{engineNo}, #{gearboxNo}, #{frontAxleNo}, #{middleAxleNo}, #{rearAxleNo}, #{color}, #{statusCode})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="BaseColumns"/>
+        FROM vehicle_info
+        WHERE vehicle_id = #{vehicleId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="BaseColumns"/>
+        FROM vehicle_info
+        ORDER BY vehicle_id DESC
+    </select>
+
+    <select id="countByCondition" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM vehicle_info
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectPageByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="BaseColumns"/>
+        FROM vehicle_info
+        <include refid="QueryWhere"/>
+        ORDER BY project_no ASC, order_no ASC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByVehicleIds" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM vehicle_info
+        WHERE vehicle_id IN
+        <foreach collection="vehicleIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="countByProjectNo" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM vehicle_info
+        WHERE project_no = #{projectNo}
+    </select>
+
+    <select id="countByProjectNoAndOrderNo" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM vehicle_info
+        WHERE project_no = #{projectNo}
+          AND order_no = #{orderNo}
+    </select>
+
+    <select id="selectVehicleIdsByProjectNo" resultType="java.lang.Integer">
+        SELECT vehicle_id
+        FROM vehicle_info
+        WHERE project_no = #{projectNo}
+        ORDER BY vehicle_id ASC
+    </select>
+
+    <select id="selectVehicleIdsByProjectNoAndOrderNo" resultType="java.lang.Integer">
+        SELECT vehicle_id
+        FROM vehicle_info
+        WHERE project_no = #{projectNo}
+          AND order_no = #{orderNo}
+        ORDER BY vehicle_id ASC
+    </select>
+
+    <update id="updateStatusCode">
+        UPDATE vehicle_info
+        SET status_code = #{statusCode}
+        WHERE vehicle_id = #{vehicleId}
+    </update>
+
+    <delete id="deleteByVehicleIds">
+        DELETE FROM vehicle_info
+        WHERE vehicle_id IN
+        <foreach collection="vehicleIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <update id="updateById" parameterType="com.qsl.entity.VehicleInfo">
+        UPDATE vehicle_info
+        SET model_code = #{modelCode},
+            order_no = #{orderNo},
+            project_no = #{projectNo},
+            vin = #{vin},
+            cab_no = #{cabNo},
+            engine_no = #{engineNo},
+            gearbox_no = #{gearboxNo},
+            front_axle_no = #{frontAxleNo},
+            middle_axle_no = #{middleAxleNo},
+            rear_axle_no = #{rearAxleNo},
+            color = #{color},
+            status_code = #{statusCode}
+        WHERE vehicle_id = #{vehicleId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM vehicle_info
+        WHERE vehicle_id = #{vehicleId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.OverseasPersonnelInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.OverseasPersonnelInfo">
+        <id property="recordId" column="record_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="apprenticeNo" column="apprentice_no"/>
+        <result property="roomNo" column="room_no"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.OverseasPersonnelInfo">
+        INSERT INTO overseas_personnel_info (record_id, employee_no, employee_name, apprentice_no, room_no)
+        VALUES (#{recordId}, #{employeeNo}, #{employeeName}, #{apprenticeNo}, #{roomNo})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, employee_name, apprentice_no, room_no
+        FROM overseas_personnel_info
+        WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, employee_name, apprentice_no, room_no
+        FROM overseas_personnel_info
+        ORDER BY record_id DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.OverseasPersonnelInfo">
+        UPDATE overseas_personnel_info
+        SET employee_no = #{employeeNo},
+            employee_name = #{employeeName},
+            apprentice_no = #{apprenticeNo},
+            room_no = #{roomNo}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM overseas_personnel_info
+        WHERE record_id = #{recordId}
+    </delete>
+
+</mapper>

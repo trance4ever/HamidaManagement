@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.IncomingPartDetailMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.IncomingPartDetail">
+        <id property="recordId" column="record_id"/>
+        <result property="projectNo" column="project_no"/>
+        <result property="drawingNo" column="drawing_no"/>
+        <result property="quantity" column="quantity"/>
+        <result property="createTime" column="create_time"/>
+        <result property="isUsed" column="is_used"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.IncomingPartDetail">
+        INSERT INTO incoming_part_detail (record_id, project_no, drawing_no, quantity, create_time, is_used)
+        VALUES (#{recordId}, #{projectNo}, #{drawingNo}, #{quantity}, COALESCE(#{createTime}, CURRENT_TIMESTAMP), #{isUsed})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT record_id, project_no, drawing_no, quantity, create_time, is_used
+        FROM incoming_part_detail
+        WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT record_id, project_no, drawing_no, quantity, create_time, is_used
+        FROM incoming_part_detail
+
+        ORDER BY record_id DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.IncomingPartDetail">
+        UPDATE incoming_part_detail
+        SET project_no = #{projectNo},
+            drawing_no = #{drawingNo},
+            quantity = #{quantity},
+            create_time = #{createTime},
+            is_used = #{isUsed}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM incoming_part_detail
+        WHERE record_id = #{recordId}
+    </delete>
+
+</mapper>

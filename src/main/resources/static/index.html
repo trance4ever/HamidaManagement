@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阿尔及利亚KD工厂管理系统</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eff6ff, #f9fafb);
+            color: #111827;
+        }
+        .card {
+            width: min(92vw, 440px);
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.10);
+            padding: 22px 20px;
+        }
+        h1 {
+            margin: 0 0 16px;
+            font-size: 22px;
+        }
+        label {
+            display: block;
+            margin: 10px 0 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            margin-top: 14px;
+            padding: 11px 12px;
+            border: 0;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>阿尔及利亚KD工厂管理系统</h1>
+    <form id="loginForm">
+        <label for="employeeNo">账号</label>
+        <input id="employeeNo" name="employee_no" maxlength="8" minlength="8" required>
+
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" maxlength="100" required>
+
+        <button id="submitBtn" type="submit">登陆</button>
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById("loginForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const employeeNo = document.getElementById("employeeNo").value.trim();
+        const password = document.getElementById("password").value;
+
+        const params = new URLSearchParams({
+            employee_no: employeeNo,
+            password: password
+        });
+        const url = "/personnel/login?" + params.toString();
+
+        submitBtn.disabled = true;
+        try {
+            const response = await fetch(url, { method: "GET" });
+            const text = await response.text();
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                alert("接口返回非JSON：\n" + text);
+                return;
+            }
+            if (data && data.code === 0 && data.data) {
+                localStorage.setItem("jwt_token", data.data);
+                alert("登陆成功！");
+            } else if (data && (data.code === 601 || data.code === 602)) {
+                alert("账号密码信息有误！");
+            } else {
+                alert("登录失败，请稍后重试。");
+            }
+        } catch (error) {
+            alert("请求失败：" + error.message);
+            console.error(error);
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

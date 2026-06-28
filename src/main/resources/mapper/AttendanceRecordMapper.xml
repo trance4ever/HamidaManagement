@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.AttendanceRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.AttendanceRecord">
+        <id property="recordId" column="record_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="punchTime" column="punch_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.AttendanceRecord">
+        INSERT INTO attendance_record (record_id, employee_no, employee_name, punch_time)
+        VALUES (#{recordId}, #{employeeNo}, #{employeeName}, COALESCE(#{punchTime}, CURRENT_TIMESTAMP))
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, employee_name, punch_time
+        FROM attendance_record
+        WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT record_id, employee_no, employee_name, punch_time
+        FROM attendance_record
+        ORDER BY record_id DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.AttendanceRecord">
+        UPDATE attendance_record
+        SET employee_no = #{employeeNo},
+            employee_name = #{employeeName},
+            punch_time = #{punchTime}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM attendance_record
+        WHERE record_id = #{recordId}
+    </delete>
+
+</mapper>

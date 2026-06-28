@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.ContainerUnloadingRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.ContainerUnloadingRecord">
+        <id property="recordId" column="record_id"/>
+        <result property="containerNo" column="container_no"/>
+        <result property="recordTime" column="record_time"/>
+        <result property="photoType" column="photo_type"/>
+        <result property="photoCode" column="photo_code"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.ContainerUnloadingRecord">
+        INSERT INTO container_unloading_record (record_id, container_no, record_time, photo_type, photo_code)
+        VALUES (#{recordId}, #{containerNo}, COALESCE(#{recordTime}, CURRENT_TIMESTAMP), #{photoType}, #{photoCode})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT record_id, container_no, record_time, photo_type, photo_code
+        FROM container_unloading_record
+        WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT record_id, container_no, record_time, photo_type, photo_code
+        FROM container_unloading_record
+        ORDER BY record_id DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.ContainerUnloadingRecord">
+        UPDATE container_unloading_record
+        SET container_no = #{containerNo},
+            record_time = #{recordTime},
+            photo_type = #{photoType},
+            photo_code = #{photoCode}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM container_unloading_record
+        WHERE record_id = #{recordId}
+    </delete>
+
+</mapper>

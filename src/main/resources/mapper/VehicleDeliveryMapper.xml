@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.VehicleDeliveryMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.VehicleDelivery">
+        <id property="vehicleNo" column="vehicle_no"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="customerPhone" column="customer_phone"/>
+        <result property="deliveryDate" column="delivery_date"/>
+        <result property="photoCode" column="photo_code"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.VehicleDelivery">
+        INSERT INTO vehicle_delivery (vehicle_no, customer_name, customer_phone, delivery_date, photo_code)
+        VALUES (#{vehicleNo}, #{customerName}, #{customerPhone}, COALESCE(#{deliveryDate}, CURRENT_DATE), #{photoCode})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT vehicle_no, customer_name, customer_phone, delivery_date, photo_code
+        FROM vehicle_delivery
+        WHERE vehicle_no = #{vehicleNo}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT vehicle_no, customer_name, customer_phone, delivery_date, photo_code
+        FROM vehicle_delivery
+        ORDER BY vehicle_no DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.VehicleDelivery">
+        UPDATE vehicle_delivery
+        SET customer_name = #{customerName},
+            customer_phone = #{customerPhone},
+            delivery_date = #{deliveryDate},
+            photo_code = #{photoCode}
+        WHERE vehicle_no = #{vehicleNo}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM vehicle_delivery
+        WHERE vehicle_no = #{vehicleNo}
+    </delete>
+
+</mapper>

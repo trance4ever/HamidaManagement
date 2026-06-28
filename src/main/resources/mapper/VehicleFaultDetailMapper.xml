@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.VehicleFaultDetailMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.VehicleFaultDetail">
+        <id property="recordId" column="record_id"/>
+        <result property="vehicleId" column="vehicle_id"/>
+        <result property="faultTime" column="fault_time"/>
+        <result property="faultType" column="fault_type"/>
+        <result property="faultPart" column="fault_part"/>
+        <result property="partName" column="part_name"/>
+        <result property="faultDesc" column="fault_desc"/>
+        <result property="faultQty" column="fault_qty"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.VehicleFaultDetail">
+        INSERT INTO vehicle_fault_detail (vehicle_id, fault_time, fault_type, fault_part, part_name, fault_desc, fault_qty)
+        VALUES (#{vehicleId}, COALESCE(#{faultTime}, CURRENT_TIMESTAMP), #{faultType}, #{faultPart}, #{partName}, #{faultDesc}, #{faultQty})
+    </insert>
+
+    <select id="selectByRecordId" resultMap="BaseResultMap">
+        SELECT record_id, vehicle_id, fault_time, fault_type, fault_part, part_name, fault_desc, fault_qty
+        FROM vehicle_fault_detail
+        WHERE record_id = #{recordId}
+    </select>
+
+    <select id="selectByVehicleId" resultMap="BaseResultMap">
+        SELECT record_id, vehicle_id, fault_time, fault_type, fault_part, part_name, fault_desc, fault_qty
+        FROM vehicle_fault_detail
+        WHERE vehicle_id = #{vehicleId}
+        ORDER BY fault_type ASC, fault_time ASC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.VehicleFaultDetail">
+        UPDATE vehicle_fault_detail
+        SET vehicle_id = #{vehicleId},
+            fault_type = #{faultType},
+            fault_part = #{faultPart},
+            part_name = #{partName},
+            fault_desc = #{faultDesc},
+            fault_qty = #{faultQty}
+        WHERE record_id = #{recordId}
+    </update>
+
+    <select id="countByRecordIds" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM vehicle_fault_detail
+        WHERE record_id IN
+        <foreach collection="recordIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <delete id="deleteByRecordIds">
+        DELETE FROM vehicle_fault_detail
+        WHERE record_id IN
+        <foreach collection="recordIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectVehicleIdsByRecordIds" resultType="java.lang.Integer">
+        SELECT DISTINCT vehicle_id
+        FROM vehicle_fault_detail
+        WHERE record_id IN
+        <foreach collection="recordIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="countOpenFaultByVehicleId" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM vehicle_fault_detail
+        WHERE vehicle_id = #{vehicleId}
+          AND fault_type IN (2, 3)
+    </select>
+
+    <select id="selectMissingPartsByVehicleIds" resultType="com.qsl.dto.VehicleFaultDetailOutputItem">
+        SELECT
+            fault_part AS faultPart,
+            MIN(part_name) AS partName,
+            SUM(fault_qty) AS faultQty
+        FROM vehicle_fault_detail
+        WHERE fault_type = 3
+          AND vehicle_id IN
+          <foreach collection="vehicleIds" item="id" open="(" separator="," close=")">
+              #{id}
+          </foreach>
+        GROUP BY fault_part
+        ORDER BY fault_part ASC, partName ASC, faultQty ASC
+    </select>
+
+</mapper>

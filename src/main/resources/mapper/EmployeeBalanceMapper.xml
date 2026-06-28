@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qsl.mapper.EmployeeBalanceMapper">
+
+    <resultMap id="BaseResultMap" type="com.qsl.entity.EmployeeBalance">
+        <id property="employeeNo" column="employee_no"/>
+        <result property="localBalance" column="local_balance"/>
+        <result property="cnyBalance" column="cny_balance"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.qsl.entity.EmployeeBalance">
+        INSERT INTO employee_balance (employee_no, local_balance, cny_balance)
+        VALUES (#{employeeNo}, #{localBalance}, #{cnyBalance})
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT employee_no, local_balance, cny_balance
+        FROM employee_balance
+        WHERE employee_no = #{employeeNo}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT employee_no, local_balance, cny_balance
+        FROM employee_balance
+        ORDER BY employee_no DESC
+    </select>
+
+    <update id="updateById" parameterType="com.qsl.entity.EmployeeBalance">
+        UPDATE employee_balance
+        SET local_balance = #{localBalance},
+            cny_balance = #{cnyBalance}
+        WHERE employee_no = #{employeeNo}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM employee_balance
+        WHERE employee_no = #{employeeNo}
+    </delete>
+
+</mapper>
