@@ -4,37 +4,105 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.qsl.mapper.IncomingPartDetailMapper">
 
+    <sql id="BaseColumns">
+        record_id, project_no, drawing_no, part_name, quantity, create_time, is_used
+    </sql>
+
+    <sql id="QueryWhere">
+        <where>
+            <if test="projectNo != null and projectNo != ''">
+                AND project_no = #{projectNo}
+            </if>
+            <if test="drawingNo != null and drawingNo != ''">
+                AND drawing_no = #{drawingNo}
+            </if>
+            <if test="isUsed != null">
+                AND is_used = #{isUsed}
+            </if>
+        </where>
+    </sql>
+
     <resultMap id="BaseResultMap" type="com.qsl.entity.IncomingPartDetail">
         <id property="recordId" column="record_id"/>
         <result property="projectNo" column="project_no"/>
         <result property="drawingNo" column="drawing_no"/>
+        <result property="partName" column="part_name"/>
         <result property="quantity" column="quantity"/>
         <result property="createTime" column="create_time"/>
         <result property="isUsed" column="is_used"/>
     </resultMap>
 
     <insert id="insert" parameterType="com.qsl.entity.IncomingPartDetail">
-        INSERT INTO incoming_part_detail (record_id, project_no, drawing_no, quantity, create_time, is_used)
-        VALUES (#{recordId}, #{projectNo}, #{drawingNo}, #{quantity}, COALESCE(#{createTime}, CURRENT_TIMESTAMP), #{isUsed})
+        INSERT INTO incoming_part_detail (project_no, drawing_no, part_name, quantity, create_time, is_used)
+        VALUES (#{projectNo}, #{drawingNo}, #{partName}, #{quantity}, COALESCE(#{createTime}, CURRENT_TIMESTAMP), #{isUsed})
     </insert>
 
     <select id="selectById" resultMap="BaseResultMap">
-        SELECT record_id, project_no, drawing_no, quantity, create_time, is_used
+        SELECT <include refid="BaseColumns"/>
         FROM incoming_part_detail
         WHERE record_id = #{recordId}
     </select>
 
     <select id="selectAll" resultMap="BaseResultMap">
-        SELECT record_id, project_no, drawing_no, quantity, create_time, is_used
+        SELECT <include refid="BaseColumns"/>
         FROM incoming_part_detail
 
         ORDER BY record_id DESC
     </select>
 
+    <select id="countByCondition" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM incoming_part_detail
+        <include refid="QueryWhere"/>
+    </select>
+
+    <select id="selectPageByCondition" resultMap="BaseResultMap">
+        SELECT <include refid="BaseColumns"/>
+        FROM incoming_part_detail
+        <include refid="QueryWhere"/>
+        ORDER BY record_id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countByProjectNos" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM incoming_part_detail
+        WHERE project_no IN
+        <foreach collection="projectNos" item="projectNo" open="(" separator="," close=")">
+            #{projectNo}
+        </foreach>
+    </select>
+
+    <select id="countByRecordIds" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM incoming_part_detail
+        WHERE record_id IN
+        <foreach collection="recordIds" item="recordId" open="(" separator="," close=")">
+            #{recordId}
+        </foreach>
+    </select>
+
+    <delete id="deleteByProjectNos">
+        DELETE FROM incoming_part_detail
+        WHERE project_no IN
+        <foreach collection="projectNos" item="projectNo" open="(" separator="," close=")">
+            #{projectNo}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByRecordIds">
+        DELETE FROM incoming_part_detail
+        WHERE record_id IN
+        <foreach collection="recordIds" item="recordId" open="(" separator="," close=")">
+            #{recordId}
+        </foreach>
+    </delete>
+
     <update id="updateById" parameterType="com.qsl.entity.IncomingPartDetail">
         UPDATE incoming_part_detail
         SET project_no = #{projectNo},
             drawing_no = #{drawingNo},
+            part_name = #{partName},
             quantity = #{quantity},
             create_time = #{createTime},
             is_used = #{isUsed}
